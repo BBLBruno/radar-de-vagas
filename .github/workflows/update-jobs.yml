@@ -2,12 +2,12 @@ name: Atualização Automatizada de Vagas (Dias Úteis - Seg a Sex)
 
 on:
   schedule:
-    # Executa todo dia útil (Segunda a Sexta) no período da manhã
-    # Horários quebrados e fora do topo da hora (:00) para evitar descarte de fila do GitHub Actions
-    # Disparo 1 (Início da manhã BR): 07:18 BRT = 10:18 UTC
-    - cron: '18 10 * * 1-5'
-    # Disparo 2 (Garantia/Segunda chance caso o GitHub atrase na Segunda): 10:24 BRT = 13:24 UTC
-    - cron: '24 13 * * 1-5'
+    # Executa 2x por dia útil (Segunda a Sexta): manhã e noite
+    # Minutos quebrados (fora do :00) para reduzir atrasos/descartes na fila do GitHub Actions
+    # Disparo Manhã: 08:47 BRT = 11:47 UTC
+    - cron: '47 11 * * 1-5'
+    # Disparo Noite: 20:43 BRT = 23:43 UTC
+    - cron: '43 23 * * 1-5'
   workflow_dispatch:
   push:
     branches:
@@ -19,9 +19,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-jobs
+  cancel-in-progress: false
+
 jobs:
   discover-and-update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
